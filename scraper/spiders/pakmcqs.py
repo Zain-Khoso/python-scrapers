@@ -1,4 +1,5 @@
 import scrapy
+from scraper.items import PakmcqItem
 
 
 class PakmcqsSpider(scrapy.Spider):
@@ -37,12 +38,14 @@ class PakmcqsSpider(scrapy.Spider):
                 if answer_text in options:
                     answer_index = options.index(answer_text)
 
-            yield {
-                "category": category,
-                "text": question_text,
-                "options": options,
-                "answerIndex": answer_index,
-            }
+            item = PakmcqItem()
+            item["category"] = category
+            item["text"] = question_text
+            item["options"] = options
+            item["answerIndex"] = answer_index
+            item["url"] = response.url
+
+            yield item
 
         next_page = response.css("a.page-numbers.next::attr(href)").get()
 
